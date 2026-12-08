@@ -1,0 +1,70 @@
+name: nvme
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang: bsv
+identity:
+  slug: nvme-xirang-bsv
+  display_name: NVMe 1.4 Host Controller
+  summary: NVMe 1.4 controller supporting CC/CSTS, INTMS/INTMC, Admin/NVM PIO, and optional RegManager SQ/CQ DMA.
+  category: storage
+  subcategories:
+  - nvme
+  ip_family: nvme
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  words:
+    type: int
+    default: 64
+    range:
+    - 32
+    - 128
+    desc: Backing namespace storage size in 32-bit words
+features:
+  dma:
+    type: bool
+    default: false
+    desc: Enable RegManager DMA fetch/store of SQE, PRP1 data, and CQE completion rings
+  irqSet:
+    type: bool
+    default: true
+    desc: Software IRQ injection register (IRQ_SET)
+test:
+  extra:
+  - words: 64
+    dma: true
+    irqSet: true
+  - words: 32
+    dma: false
+    irqSet: false
+emit:
+- kind: bsv
+  package: Nvme
+  module: mkNvme
+  config_type: NvmeCfg
+  interface: NvmeIfc
+  ctrl: regs
+  pins:
+  - name: dma
+    type: RegManager
+    targs:
+    - 32
+    - 32
+    when:
+      dma: true
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1

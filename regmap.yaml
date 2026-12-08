@@ -1,0 +1,125 @@
+ip: nvme
+contract: { aw: 8, dw: 32 }
+base: 0x1001A000
+size: 0x100
+regs:
+  - name: cap_lo
+    offset: 0x00
+    desc: NVMe CAP low (MQES=15, CQR=1, TO=10)
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: cap_hi
+    offset: 0x04
+    desc: NVMe CAP high (CSS NVM bit 5)
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: vs
+    offset: 0x08
+    desc: NVMe specification version 1.4.0 (0x00010400)
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: intms
+    offset: 0x0C
+    desc: Interrupt mask set (write 1 masks interrupt)
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: intmc
+    offset: 0x10
+    desc: Interrupt mask clear (write 1 unmasks interrupt)
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: cc
+    offset: 0x14
+    desc: Controller configuration (EN bit 0, SHN bits 15:14)
+    fields:
+      - { name: en,  bits: "0:0",   sw: rw, hw: r, reset: 0 }
+      - { name: shn, bits: "15:14", sw: rw, hw: r, reset: 0 }
+  - name: int_mask
+    offset: 0x18
+    desc: Active interrupt mask bitmap
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: csts
+    offset: 0x1C
+    desc: Controller status (RDY bit 0, SHST bits 3:2)
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: aqa
+    offset: 0x24
+    desc: Admin queue attributes (ACQS[27:16], ASQS[11:0])
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: asq_lo
+    offset: 0x28
+    desc: Admin submission queue base address
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: acq_lo
+    offset: 0x30
+    desc: Admin completion queue base address
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: sq0tdbl
+    offset: 0x40
+    desc: Admin SQ0 tail doorbell (triggers DMA SQ fetch when dma feature enabled)
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: cq0hdbl
+    offset: 0x44
+    desc: Admin CQ0 head doorbell
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: iosq_lo
+    offset: 0x48
+    desc: Created IO SQ base address
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: iocq_lo
+    offset: 0x4C
+    desc: Created IO CQ base address
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: pio_cmd
+    offset: 0x50
+    desc: PIO command doorbell ({isAdmin[31], cid[23:16], op[7:0]})
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: pio_lba
+    offset: 0x54
+    desc: PIO word LBA or queue base argument
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: pio_wdata
+    offset: 0x58
+    desc: PIO write data word
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: pio_rdata
+    offset: 0x5C
+    desc: PIO read or Identify response word
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: pio_cqe
+    offset: 0x60
+    desc: Last completion entry ({done[31], sc[23:16], cid[15:0]})
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: dma_cnt
+    offset: 0x64
+    desc: Completed DMA SQ submissions counter
+    feature: dma
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: irq_raw
+    offset: 0x70
+    desc: Raw interrupt status
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: irq_en
+    offset: 0x74
+    desc: Interrupt enable mask
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: irq_sts
+    offset: 0x78
+    desc: Masked active interrupt status
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: irq_clr
+    offset: 0x7C
+    desc: Interrupt status W1C
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: irq_set
+    offset: 0x80
+    desc: Software interrupt inject W1S
+    feature: irqSet
+    fields: [{ name: val, width: 32, sw: w, hw: na, swmod: true, wrdata: true, reset: 0 }]
+  - name: arch_id
+    offset: 0xF4
+    desc: Architecture identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: cap
+    offset: 0xF8
+    desc: Hardware capability mask
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: version
+    offset: 0xFC
+    desc: IP version identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
